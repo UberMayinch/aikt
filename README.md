@@ -7,9 +7,24 @@ apprenticeship-style knowledge transfer.
 
 - `index.html` — the whole landing page (no build step, static + inline CSS/JS)
 - `api/subscribe.js` — Vercel serverless function backing the email signup
-  form. Currently a stub: it validates the email and logs it, but does not
-  persist it anywhere. Wire it up to Supabase, Airtable, Resend audiences,
-  or similar before real launch.
+  form. Validates the email and inserts it into a Supabase `signups` table
+  via the REST API (no SDK — see note below).
+- `supabase/schema.sql` — table, RLS policy, and grants for `signups`. Run
+  once against a new Supabase project via the SQL editor or `psql`.
+
+## Supabase setup
+
+1. Run `supabase/schema.sql` against your project.
+2. Set env vars (locally in `.env.local`, and in the Vercel project settings
+   for deploys):
+   - `SUPABASE_URL`
+   - `SUPABASE_ANON_KEY` (the publishable/anon key — RLS restricts it to
+     insert-only on `signups`)
+
+Note: `api/subscribe.js` calls the Supabase REST API directly with `fetch`
+instead of `@supabase/supabase-js`, because that SDK eagerly initializes a
+realtime client that requires a global `WebSocket`, which Node < 22 (Vercel's
+default runtime) doesn't have.
 
 ## Local preview
 
